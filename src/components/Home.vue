@@ -1,190 +1,163 @@
 <template>
-    <v-container fluid class="map-page-container">
-      
-      <!-- Floating Header -->
-      <div class="overlay-header">
-        <div color="transparent" dense flat>
-          <v-toolbar-title class="title">Navigator's Log</v-toolbar-title>
-          <v-spacer></v-spacer>
-          <!-- You can add more navigation items or actions here -->
-        </div>
-      </div>
-  
-      <!-- Full-width Map -->
-      <MapPage />
-      
-      <!-- Floating Description Panel -->
-      <div class="floating-description">
-        <h1>Wander</h1>
-        <p>Each pin marks a destination that we've stopped at. Click on the pins to learn about our favorites in each spot</p>
-      </div>
-      
-      <!-- Multiple Floating Action Buttons -->
-      <div class="fab-container">
-        <!-- Button to learn more -->
-        <v-btn fab dark small color="#4CAF50" class="map-fab" @click="addLocation">
-          <v-icon>mdi-plus</v-icon>
-        </v-btn>
-        
-        <!-- Button to go to a random location -->
-        <v-btn fab dark small color="#FFC107" class="map-fab" @click="gotoRandomLocation">
-          <v-icon>mdi-shuffle-variant</v-icon>
-        </v-btn>
-        
-        <!-- Button to show all locations -->
-        <v-btn fab dark small color="#2196F3" class="map-fab" @click="showAllLocations">
-          <v-icon>mdi-map-marker-multiple</v-icon>
-        </v-btn>
-      </div>
-      
-      <!-- Floating Footer -->
-      <div class="overlay-footer">
-        <v-footer color="transparent" padless>
-          <v-col class="text-center">© {{ new Date().getFullYear() }} - Explorer's Footprint</v-col>
-        </v-footer>
-      </div>
-      
-    </v-container>
-  </template>
-  
-  
-  
-  <script>
-import MapPage from './MapPage.vue';
+  <div class="home-container">
+    <!-- Full-width Map -->
+    <MapPage ref="mapRef" />
+
+    <!-- Floating Brand Panel -->
+    <div class="brand-panel">
+      <h1 class="brand-title">Wander</h1>
+      <p class="brand-description">
+        Each pin marks a destination we've explored. Click on any pin to discover our favorites in each city.
+      </p>
+    </div>
+
+    <!-- Floating Action Buttons -->
+    <div class="fab-container">
+      <v-btn
+        icon
+        size="small"
+        class="map-fab"
+        color="primary"
+        @click="gotoRandomLocation"
+      >
+        <v-icon>mdi-shuffle-variant</v-icon>
+        <v-tooltip activator="parent" location="start">Random city</v-tooltip>
+      </v-btn>
+
+      <v-btn
+        icon
+        size="small"
+        class="map-fab"
+        color="secondary"
+        @click="showAllLocations"
+      >
+        <v-icon>mdi-map-marker-multiple</v-icon>
+        <v-tooltip activator="parent" location="start">Show all</v-tooltip>
+      </v-btn>
+    </div>
+
+    <!-- Footer -->
+    <div class="overlay-footer">
+      <span>&copy; {{ new Date().getFullYear() }} Wander</span>
+    </div>
+  </div>
+</template>
+
+<script>
+import MapPage from './MapPage.vue'
+import { cityMarkers } from '@/data/cities.js'
 
 export default {
-  components: {
-    MapPage,
-    // other components if necessary
-  },
+  components: { MapPage },
   methods: {
-    addLocation() {
-      // Logic to add a new location
-    },
     gotoRandomLocation() {
-      // Logic to navigate to a random location
+      const random = cityMarkers[Math.floor(Math.random() * cityMarkers.length)]
+      window.location.hash = random.link.replace('/#', '#')
     },
     showAllLocations() {
-      // Logic to zoom out and show all locations
+      this.$refs.mapRef.fitAllMarkers()
     },
   },
-};
+}
 </script>
 
-  
-  <style scoped>
-  .map-page-container {
-    position: relative;
-    height: 100vh; /* Full height */
-    padding: 0; /* No padding */
-    background-color: #121212; /* Dark theme background */
-  }
-  
-  .overlay-header,
-  .overlay-footer {
-    position: absolute;
-    width: 100%;
-    z-index: 5;
-  }
-  
-  .overlay-header {
-    top: 0;
-  }
-  
-  .overlay-footer {
-    bottom: 0;
-  }
-  
-  .title {
-    font-family: 'Orbitron', sans-serif;
-    font-size: 1.5rem;
-    color: #121212
-  }
-  
-  .map-container {
-    height: 100vh; /* Full height */
-    z-index: 1;
-  }
-  
-  .floating-description {
-    position: absolute;
-    top: 10vh;
-    left: 5vw;
-    max-width: 40vw;
-    background: rgba(26, 26, 26, 0.8); /* Semi-transparent background */
-    padding: 20px;
-    border-radius: 8px;
-    z-index: 5;
-    color: #e3e4e6;
-    font-family: 'Roboto', sans-serif;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
-  }
-  
-  .floating-description h1 {
-    color: #4CAF50;
-    margin-bottom: 0.5em;
-  }
-  
-  .floating-description p {
-    font-size: 1em;
-    line-height: 1.5;
-  }
+<style scoped>
+.home-container {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+  background-color: #1a1e2e;
+}
 
-  
-  /* Style adjustments for map zoom controls and other elements */
-  .leaflet-control-zoom {
-    margin-right: 2vw;
-    margin-top: 10vh;
-  }
-  
-  /* Additional styling for map pins and popups */
-  .leaflet-popup-content a {
-    color: #4CAF50;
-  }
-  
-  @media (max-width: 600px) {
-    .floating-description {
-      left: 3vw;
-      max-width: 90vw;
-    }
-  
-    .map-fab {
-      bottom: 15vh;
-    }
-  }
-
-  .fab-container {
+.brand-panel {
   position: absolute;
-  right: 2vw;
-  bottom: 20vh;
+  top: 10vh;
+  left: 5vw;
+  max-width: 380px;
+  padding: 28px;
+  background: rgba(26, 30, 46, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 5;
+  animation: fadeInUp 0.6s ease-out;
+}
+
+.brand-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #e8a838;
+  margin-bottom: 0.5rem;
+  line-height: 1.1;
+}
+
+.brand-description {
+  color: #9ea3b5;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.fab-container {
+  position: absolute;
+  right: 20px;
+  bottom: 100px;
   z-index: 5;
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  gap: 10px;
 }
 
 .map-fab {
-  margin-bottom: 1em; /* Space between FABs */
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3) !important;
+  transition: transform 0.2s, box-shadow 0.2s !important;
 }
 
 .map-fab:hover {
   transform: scale(1.1);
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4) !important;
 }
 
-/* Responsive adjustments */
+.overlay-footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  text-align: center;
+  padding: 12px;
+  z-index: 5;
+  color: #9ea3b5;
+  font-size: 0.8rem;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (max-width: 600px) {
-  .fab-container {
-    bottom: 15vh;
+  .brand-panel {
+    left: 3vw;
+    right: 3vw;
+    max-width: none;
+    top: 6vh;
+    padding: 20px;
   }
 
-  .map-fab {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    padding: 8px;
+  .brand-title {
+    font-size: 2rem;
+  }
+
+  .fab-container {
+    right: 12px;
+    bottom: 80px;
   }
 }
-  </style>
-  
+</style>

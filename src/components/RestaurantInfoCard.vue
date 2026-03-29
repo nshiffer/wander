@@ -1,18 +1,46 @@
 <template>
-    <v-card class="restaurant-info-card" hover>
-      <v-card-title>{{ name }}</v-card-title>
-      <v-card-text>
-        <div class="restaurant-description">{{ description }}</div>
-        <div class="restaurant-cost">{{ formattedCost }}</div>
-        <div class="restaurant-menu">
-          <div><strong>Get:</strong> {{ get.join(', ') }}</div>
-          <div><strong>Skip:</strong> {{ skip.join(', ') }}</div>
+  <v-card class="restaurant-card" hover>
+    <div class="restaurant-header">
+      <h3 class="restaurant-name">{{ name }}</h3>
+      <div class="restaurant-rating">
+        <v-icon size="16" color="primary">mdi-star</v-icon>
+        <span>{{ rating }}</span>
+      </div>
+    </div>
+
+    <p class="restaurant-description">{{ description }}</p>
+
+    <div class="restaurant-cost">
+      <span
+        v-for="i in 4"
+        :key="i"
+        class="dollar"
+        :class="{ active: i <= cost }"
+      >$</span>
+    </div>
+
+    <div class="restaurant-menu" v-if="get.length || skip.length">
+      <div class="menu-section" v-if="get.length && get.some(g => g)">
+        <span class="menu-label">Get</span>
+        <div class="chip-row">
+          <span v-for="item in get" :key="item" class="chip chip-get" v-if="item">{{ item }}</span>
         </div>
-        <div class="restaurant-rating"><strong>Rating:</strong> {{ rating }}</div>
-        <div class="restaurant-notes">{{ notes }}</div>
-      </v-card-text>
-    </v-card>
-  </template>
+      </div>
+      <div class="menu-section" v-if="skip.length && skip.some(s => s)">
+        <span class="menu-label">Skip</span>
+        <div class="chip-row">
+          <span v-for="item in skip" :key="item" class="chip chip-skip" v-if="item">{{ item }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="restaurant-notes" v-if="notes">
+      <v-icon size="14" class="mr-1">mdi-information-outline</v-icon>
+      {{ notes }}
+    </div>
+  </v-card>
+</template>
+
 <script>
 export default {
   props: {
@@ -22,75 +50,121 @@ export default {
     get: Array,
     skip: Array,
     rating: String,
-    notes: String
+    notes: String,
   },
-  computed: {
-    formattedCost() {
-      return '$'.repeat(this.cost);
-    }
-  }
-};
+}
 </script>
+
 <style scoped>
-.restaurant-info-card {
-  margin-bottom: 20px;
-  border-radius: 8px;
-  background: linear-gradient(to right, #414a5c, #2e3342); /* Gradient background */
-  color: #e3e4e6; /* Soft white text for readability */
-  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2); /* Deeper shadow for depth */
-  transition: transform 0.2s ease-in-out; /* Smooth transition for hover effect */
+.restaurant-card {
+  background: #252a3a;
+  color: #f0f1f4;
+  border-radius: 10px;
+  padding: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.restaurant-info-card:hover {
-  transform: translateY(-4px); /* Slight raise effect on hover */
+.restaurant-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
-.v-card-title {
-  font-family: 'Roboto', sans-serif;
-  font-size: 1.5rem;
-  color: #ffffff; /* White color for titles */
-  padding-bottom: 8px; /* More space below the title */
-  border-bottom: 1px solid #555; /* Subtle border for visual separation */
-  margin-bottom: 16px; /* Space after the title */
+.restaurant-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
 }
 
-.restaurant-description {
-  margin-bottom: 12px;
-  font-style: italic;
-  color: #d1d1d1; /* Lighter text for descriptions */
-}
-
-.restaurant-cost {
-  font-weight: bold;
-  color: #4caf50; /* Green color for cost to keep consistency */
-  margin-bottom: 12px;
-}
-
-.restaurant-menu {
-  margin-bottom: 12px;
-  font-size: 1rem;
-  color: #c2c2c2; /* Lighter text for menu items */
-}
-
-.restaurant-menu strong {
-  color: #e3e4e6; /* Soft white text for 'Get' and 'Skip' */
+.restaurant-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #f0f1f4;
 }
 
 .restaurant-rating {
-  font-weight: bold;
-  color: #ffca28; /* Yellow color for standout */
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: #e8a838;
+  font-size: 0.95rem;
+}
+
+.restaurant-description {
+  color: #9ea3b5;
+  font-size: 0.9rem;
+  font-style: italic;
   margin-bottom: 12px;
 }
 
-.restaurant-notes {
-  font-size: 0.9rem;
-  color: #a1a1a1; /* Grey color for subtle notes */
-  margin-top: 12px; /* Space before notes */
-  border-top: 1px solid #555; /* Subtle border for visual separation */
-  padding-top: 8px; /* Padding above notes */
+.restaurant-cost {
+  margin-bottom: 14px;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
 }
 
-/* Additional specific styles as needed */
-</style>
+.dollar {
+  color: rgba(255, 255, 255, 0.15);
+  font-weight: 700;
+}
 
-  
+.dollar.active {
+  color: #4caf80;
+}
+
+.restaurant-menu {
+  margin-bottom: 14px;
+}
+
+.menu-section {
+  margin-bottom: 8px;
+}
+
+.menu-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #9ea3b5;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 14px;
+  font-weight: 500;
+}
+
+.chip-get {
+  background: rgba(76, 175, 128, 0.12);
+  color: #4caf80;
+  border: 1px solid rgba(76, 175, 128, 0.3);
+}
+
+.chip-skip {
+  background: rgba(224, 108, 117, 0.12);
+  color: #e06c75;
+  border: 1px solid rgba(224, 108, 117, 0.3);
+}
+
+.restaurant-notes {
+  font-size: 0.85rem;
+  color: #9ea3b5;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  align-items: flex-start;
+}
+</style>
